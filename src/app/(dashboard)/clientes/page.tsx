@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { UserRound, Phone, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { differenceInCalendarDays } from 'date-fns'
-import { Button } from '@/components/ui/button'
 import { getCustomersWithDebt } from '@/lib/queries/customers'
 import { formatCurrency } from '@/lib/utils/format'
 import { OfflineBanner } from '@/components/offline/offline-banner'
@@ -85,9 +84,14 @@ export default async function ClientesPage() {
       ) : (
         <div className="grid min-h-0 flex-1 auto-rows-min grid-cols-1 gap-4 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
           {customers.map((customer) => (
-            <div
+            // O cartão inteiro é o link. Antes havia um botão "Ver
+            // detalhes" por cartão — cinco botões idênticos competindo
+            // pela atenção numa tela cuja ação é simplesmente "abrir
+            // este cliente". A área de clique também fica muito maior.
+            <Link
               key={customer.id}
-              className="bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-white/8 shadow-sm dark:shadow-black/20 p-4 flex flex-col gap-3 hover:shadow-md dark:hover:shadow-black/30 transition-shadow"
+              href={`/clientes/${customer.id}`}
+              className="flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition-colors hover:border-slate-300 hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:border-white/8 dark:bg-slate-800/60 dark:shadow-black/20 dark:hover:border-white/15 dark:hover:bg-slate-800"
             >
               {/* Header */}
               <div className="flex items-start justify-between gap-2">
@@ -118,17 +122,7 @@ export default async function ClientesPage() {
                   </p>
                 </div>
               </div>
-
-              {/* Action */}
-              <Button
-                variant="outline"
-                size="sm"
-                asChild
-                className="w-full border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5"
-              >
-                <Link href={`/clientes/${customer.id}`}>Ver detalhes</Link>
-              </Button>
-            </div>
+            </Link>
           ))}
         </div>
       )}

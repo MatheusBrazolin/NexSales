@@ -28,7 +28,11 @@ export default async function ClienteDetalhePage({ params }: Props) {
   const { customer, fiadoSales, debtPayments, totalFiado, totalPaid, currentDebt } = details
 
   return (
-    <div className="space-y-6">
+    // Regra 7: cabeçalho e saldos ficam parados. As duas tabelas ficam
+    // lado a lado em tela grande, cada uma rolando dentro de si — elas são
+    // para COMPARAR (o que comprou × o que pagou), e empilhadas obrigavam
+    // a rolar de uma até a outra para conferir uma conta.
+    <div className="flex h-full min-h-0 flex-col gap-5">
       <div className="flex items-center gap-3">
         <Button
           variant="ghost"
@@ -97,15 +101,16 @@ export default async function ClienteDetalhePage({ params }: Props) {
         </Card>
       </div>
 
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-2">
       {/* Compras fiadas */}
-      <Card className="border-slate-200/80 dark:border-white/8 dark:bg-slate-800/60 shadow-sm">
+      <Card className="flex min-h-0 flex-col overflow-hidden border-slate-200/80 dark:border-white/8 dark:bg-slate-800/60 shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <Receipt className="h-4 w-4 text-slate-500 dark:text-slate-400" />
             Compras fiadas ({fiadoSales.length})
           </CardTitle>
         </CardHeader>
-        <div className="overflow-x-auto">
+        <div className="min-h-0 flex-1 overflow-auto">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent border-slate-100 dark:border-white/5">
@@ -162,13 +167,13 @@ export default async function ClienteDetalhePage({ params }: Props) {
 
       {/* Pagamentos recebidos */}
       {debtPayments.length > 0 && (
-        <Card className="border-slate-200/80 dark:border-white/8 dark:bg-slate-800/60 shadow-sm">
+        <Card className="flex min-h-0 flex-col overflow-hidden border-slate-200/80 dark:border-white/8 dark:bg-slate-800/60 shadow-sm">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               Pagamentos recebidos ({debtPayments.length})
             </CardTitle>
           </CardHeader>
-          <div className="overflow-x-auto">
+          <div className="min-h-0 flex-1 overflow-auto">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent border-slate-100 dark:border-white/5">
@@ -202,6 +207,7 @@ export default async function ClienteDetalhePage({ params }: Props) {
           </div>
         </Card>
       )}
+      </div>
     </div>
   )
 }
