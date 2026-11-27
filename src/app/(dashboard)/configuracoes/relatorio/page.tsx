@@ -1,4 +1,4 @@
-import { Mail, MailCheck, Info, Send } from 'lucide-react'
+import { AlertTriangle, Mail, MailCheck, Info, Send } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { LoadError } from '@/components/ui/load-error'
 import {
@@ -102,6 +102,19 @@ export default async function RelatorioPage() {
         </Card>
       </div>
 
+      {/* "Ativos: 0" é um número que não diz nada sozinho. O que ele
+          significa é que o fechamento do dia não está chegando em
+          ninguém — e isso o dono precisa saber ao abrir a tela. */}
+      {activeCount === 0 && (
+        <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
+          <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span>
+            Nenhum destinatário ativo: o relatório de fechamento do dia não
+            está sendo enviado para ninguém. Ative um endereço abaixo.
+          </span>
+        </p>
+      )}
+
       <Card className="border-slate-200/80 dark:border-white/8 dark:bg-slate-800/60 shadow-sm p-4">
         <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
           Adicionar destinatário
@@ -186,9 +199,9 @@ export default async function RelatorioPage() {
         <div className="px-4 py-3 border-t border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-white/3 text-xs text-slate-500 dark:text-slate-400 flex items-start gap-2">
           <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-slate-400 dark:text-slate-500" />
           <span>
-            Administradores com email real e os endereços de <strong className="text-slate-700 dark:text-slate-300">REPORT_EMAIL</strong>{' '}
-            já recebem o relatório automaticamente. Use esta lista para incluir
-            outros destinatários.
+            Quem é administrador e tem e-mail cadastrado já recebe o relatório
+            automaticamente. Use esta lista para incluir outras pessoas — o
+            contador, por exemplo.
           </span>
         </div>
       </Card>
