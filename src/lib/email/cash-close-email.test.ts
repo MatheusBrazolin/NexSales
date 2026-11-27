@@ -12,6 +12,7 @@ const summary: CashCloseSummary = {
     { method: 'pix', count: 1, total: 12.5 },
   ],
   sales: [],
+  refunds: 0,
 }
 
 describe('buildCashCloseEmail', () => {

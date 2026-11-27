@@ -12,6 +12,7 @@ import {
   TrendingUp,
   Receipt,
   Wallet,
+  Undo2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ExportButtons } from '@/components/reports/export-buttons'
@@ -228,8 +229,11 @@ export function CashCloseView({ summary }: CashCloseViewProps) {
           <p className="text-sm first-letter:uppercase mt-1">{displayDate}</p>
         </div>
 
-        {/* KPI cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {/* KPI cards. A quarta coluna só existe quando houve devolução:
+            sem ela, o total encolheria sem explicação visível. */}
+        <div
+          className={`grid grid-cols-1 gap-4 ${summary.refunds > 0 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}
+        >
           <KpiCard
             icon={<TrendingUp className="h-4 w-4" />}
             label="Total do dia"
@@ -248,6 +252,14 @@ export function CashCloseView({ summary }: CashCloseViewProps) {
             value={formatCurrency(summary.averageTicket)}
             tone="slate"
           />
+          {summary.refunds > 0 && (
+            <KpiCard
+              icon={<Undo2 className="h-4 w-4" />}
+              label="Devoluções"
+              value={formatCurrency(summary.refunds)}
+              tone="amber"
+            />
+          )}
         </div>
 
         {/* By payment method */}
@@ -389,6 +401,9 @@ const TONE_STYLES = {
   emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   blue: 'bg-primary/5 text-primary/80 ring-primary/20',
   slate: 'bg-slate-50 text-slate-700 ring-slate-600/15',
+  // Devolução é dinheiro saindo: âmbar avisa sem alarmar como vermelho,
+  // que nesta tela significaria erro.
+  amber: 'bg-amber-50 text-amber-700 ring-amber-600/15',
 } as const
 
 type Tone = keyof typeof TONE_STYLES

@@ -43,6 +43,8 @@ export interface CashCloseSummary {
   byPayment: PaymentBreakdown[]
   /** Raw sales list, each with its items */
   sales: SaleRow[]
+  /** Quanto voltou em devoluções no dia. Já descontado de total e byPayment. */
+  refunds: number
 }
 
 interface RawProduct {
@@ -86,6 +88,25 @@ export async function getCashClose(
   const { start, end } = brDayRangeUTC(localDate)
 
   const supabase = client ?? (await createClient())
+
+  // Devoluções do dia, pela forma em que o dinheiro voltou.
+  //
+  // Sem isto o fechamento contradizia o relatório de lucro: a mesma venda
+  // devolvida aparecia como R$ 23,98 aqui e R$ 0,00 lá. Duas telas sobre
+  // o mesmo dia dizendo coisas diferentes é pior que uma errada.
+  const { data: devolucoes } = await supabase
+    .from('sale_returns')
+    .select('refund_method, total_amount')
+    .gte('created_at', start)
+    .lte('created_at', end)
+
+  const estornoPorForma = new Map<PaymentMethod, number>()
+  for (const r of devolucoes ?? []) {
+    const metodo = r.refund_method as PaymentMethod
+    estornoPorForma.set(metodo, (estornoPorForma.get(metodo) ?? 0) + Number(r.total_amount))
+  }
+  const totalEstornado = [...estornoPorForma.values()].reduce((a, b) => a + b, 0)
+
   const { data, error } = await supabase
     .from('sales')
     .select(
@@ -146,11 +167,22 @@ export async function getCashClose(
     }
   }
 
-  const byPayment = Array.from(byPaymentMap.values()).sort((a, b) => b.total - a.total)
+  // O estorno sai da forma em que foi devolvido. Uma forma que só teve
+  // devolução (venda noutro dia, estorno hoje) entra com saldo negativo —
+  // que é exatamente o que aconteceu na gaveta.
+  for (const [metodo, valor] of estornoPorForma) {
+    const atual = byPaymentMap.get(metodo) ?? { method: metodo, count: 0, total: 0 }
+    byPaymentMap.set(metodo, { ...atual, total: atual.total - valor })
+  }
+
+  const byPayment = Array.from(byPaymentMap.values())
+    .filter((p) => Math.abs(p.total) >= 0.005 || p.count > 0)
+    .sort((a, b) => b.total - a.total)
   const count = sales.length
+  total -= totalEstornado
   const averageTicket = count > 0 ? total / count : 0
 
-  return { date: localDate, count, total, averageTicket, byPayment, sales }
+  return { date: localDate, count, total, averageTicket, byPayment, sales, refunds: totalEstornado }
 }
 
 /** YYYY-MM-DD of "today" in São Paulo, regardless of where the code runs. */

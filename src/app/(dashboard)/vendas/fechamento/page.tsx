@@ -26,6 +26,7 @@ export default async function FechamentoPage({
     total: 0,
     averageTicket: 0,
     byPayment: [],
+    refunds: 0,
     sales: [],
   }
   const { data: summary, offline } = await tryQuery(
