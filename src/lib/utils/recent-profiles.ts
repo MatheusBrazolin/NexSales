@@ -33,19 +33,4 @@ export function getInitials(username: string): string {
   return username.slice(0, 2).toUpperCase()
 }
 
-const GRADIENTS = [
-  'from-primary to-primary/70',
-  'from-violet-500 to-violet-700',
-  'from-emerald-500 to-emerald-700',
-  'from-rose-500 to-rose-700',
-  'from-amber-500 to-amber-600',
-  'from-cyan-500 to-cyan-700',
-  'from-indigo-500 to-indigo-700',
-  'from-pink-500 to-pink-700',
-]
 
-export function getAvatarGradient(username: string): string {
-  let hash = 0
-  for (const ch of username) hash = ((hash * 31) + ch.charCodeAt(0)) & 0xffff
-  return GRADIENTS[hash % GRADIENTS.length]
-}
