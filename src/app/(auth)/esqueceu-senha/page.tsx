@@ -52,7 +52,7 @@ export default function EsqueceuSenhaPage() {
             <Mail className="h-7 w-7 text-green-600" />
           </div>
           <div>
-            <h2 className="text-2xl font-semibold text-slate-900">Email enviado!</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Email enviado!</h2>
             <p className="mt-2 text-slate-500 text-sm">
               Verifique sua caixa de entrada e clique no link para redefinir a senha.
             </p>
@@ -70,9 +70,9 @@ export default function EsqueceuSenhaPage() {
       ) : (
         <>
           <div className="mb-8">
-            <h2 className="text-3xl font-semibold tracking-tight text-slate-900">
+            <h1 className="font-heading text-2xl font-semibold tracking-tight text-slate-900">
               Esqueceu a senha?
-            </h2>
+            </h1>
             <p className="mt-2 text-slate-500">
               Informe seu email e enviaremos um link para redefinir a senha.
             </p>

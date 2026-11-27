@@ -11,6 +11,8 @@ export interface DREResult {
   cost: number
   grossProfit: number
   grossMargin: number
+  /** Quanto voltou em devoluções no período. Já descontado da receita. */
+  returns: number
   salesCount: number
   byPayment: Record<string, { revenue: number; count: number }>
   topProducts: Array<{
@@ -69,6 +71,7 @@ export async function getDREReport(period: DREPeriod = 'this-month'): Promise<DR
     cost: Number(row.cost ?? 0),
     grossProfit: Number(row.grossProfit ?? 0),
     grossMargin: Number(row.grossMargin ?? 0),
+    returns: Number(row.returns ?? 0),
     salesCount: Number(row.salesCount ?? 0),
     byPayment: Object.fromEntries(
       Object.entries(row.byPayment ?? {}).map(([method, value]) => [
@@ -94,6 +97,7 @@ interface RawDRE {
   cost: number | string
   grossProfit: number | string
   grossMargin: number | string
+  returns?: number | string
   salesCount: number | string
   byPayment: Record<string, { revenue: number | string; count: number | string }>
   topProducts: Array<{

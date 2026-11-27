@@ -94,7 +94,7 @@ export function ResetPasswordForm({ code }: ResetPasswordFormProps) {
             <AlertCircle className="h-7 w-7 text-red-500" />
           </div>
           <div>
-            <h2 className="text-2xl font-semibold text-slate-900">Link inválido</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Link inválido</h2>
             <p className="mt-2 text-slate-500 text-sm">
               Este link expirou ou já foi utilizado. Solicite um novo.
             </p>
@@ -114,7 +114,7 @@ export function ResetPasswordForm({ code }: ResetPasswordFormProps) {
             <CheckCircle2 className="h-7 w-7 text-green-600" />
           </div>
           <div>
-            <h2 className="text-2xl font-semibold text-slate-900">Senha atualizada!</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Senha atualizada!</h2>
             <p className="mt-2 text-slate-500 text-sm">Redirecionando para o login...</p>
           </div>
         </div>
@@ -123,9 +123,9 @@ export function ResetPasswordForm({ code }: ResetPasswordFormProps) {
       {status === 'ready' && (
         <>
           <div className="mb-8">
-            <h2 className="text-3xl font-semibold tracking-tight text-slate-900">
+            <h1 className="font-heading text-2xl font-semibold tracking-tight text-slate-900">
               Nova senha
-            </h2>
+            </h1>
             <p className="mt-2 text-slate-500">Escolha uma nova senha para sua conta.</p>
           </div>
 
