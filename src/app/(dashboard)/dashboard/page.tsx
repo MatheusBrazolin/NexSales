@@ -44,7 +44,10 @@ export default async function DashboardPage() {
   const { metrics } = overview
 
   return (
-    <div className="space-y-6">
+    // A tela cabe na tela (regra 7): cabeçalho, indicadores e gráfico ficam
+    // parados; as listas de baixo rolam dentro de si. Rolar a página inteira
+    // escondia os números do dia — que são o motivo de abrir o dashboard.
+    <div className="flex h-full min-h-0 flex-col gap-5">
       <div>
         <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight">Dashboard</h1>
         <p className="text-slate-500 dark:text-slate-400 text-sm">Visão geral do seu negócio</p>
@@ -67,8 +70,8 @@ export default async function DashboardPage() {
 
       <SalesChart data={overview.chart} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:h-[480px]">
-        <div className="lg:col-span-2 flex flex-col min-h-0">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="flex min-h-0 flex-col lg:col-span-2">
           <RecentSales sales={metrics.recentSales} />
         </div>
         <div className="flex flex-col gap-4 overflow-y-auto min-h-0">

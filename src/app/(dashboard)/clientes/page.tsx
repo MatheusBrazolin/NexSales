@@ -60,7 +60,8 @@ export default async function ClientesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    // Regra 7: o cabeçalho fica parado e só a grade de clientes rola.
+    <div className="flex h-full min-h-0 flex-col gap-5">
       {offline && (
         <OfflineBanner message="Sem conexão — lista de clientes indisponível offline." />
       )}
@@ -82,7 +83,7 @@ export default async function ClientesPage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid min-h-0 flex-1 auto-rows-min grid-cols-1 gap-4 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
           {customers.map((customer) => (
             <div
               key={customer.id}

@@ -16,7 +16,8 @@ export default async function AuditoriaPage() {
   const { data: entries, offline } = await tryQuery(() => getAuditLog(), [] as AuditEntry[])
 
   return (
-    <div className="space-y-6">
+    // Regra 7: o aviso e o cabeçalho ficam parados; só a lista rola.
+    <div className="flex h-full min-h-0 flex-col gap-5">
       <div>
         <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
           Registro de atividades
@@ -56,7 +57,7 @@ export default async function AuditoriaPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
           {entries.map((entry) =>
             entry.action === 'price_overridden' ? (
               <PriceCard key={entry.id} entry={entry} />

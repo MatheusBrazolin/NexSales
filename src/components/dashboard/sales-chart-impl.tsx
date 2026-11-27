@@ -65,7 +65,7 @@ export function SalesChart({ data }: SalesChartProps) {
       </CardHeader>
       <CardContent className="pt-2">
         {isEmpty ? (
-          <div className="h-[240px] flex flex-col items-center justify-center text-center">
+          <div className="h-[200px] flex flex-col items-center justify-center text-center">
             <LineChartIcon
               className="h-10 w-10 text-slate-300 dark:text-slate-600 mb-3"
               aria-hidden
@@ -79,7 +79,10 @@ export function SalesChart({ data }: SalesChartProps) {
             </p>
           </div>
         ) : (
-        <ResponsiveContainer width="100%" height={240}>
+          // 200 e não 240: com o cabeçalho e os indicadores acima, 240
+          // empurrava as listas de baixo para fora da tela — e o dashboard
+          // voltava a rolar.
+          <ResponsiveContainer width="100%" height={200}>
           <AreaChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="salesGradient" x1="0" y1="0" x2="0" y2="1">

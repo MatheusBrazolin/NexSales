@@ -154,7 +154,9 @@ export default async function VendasPage({
 
         <div className="flex-1 overflow-auto min-h-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <Table>
-            <TableHeader>
+            {/* Fixo: a tabela rola por dentro, e sem isto o nome das
+                colunas some na segunda tela de vendas. */}
+            <TableHeader className="sticky top-0 z-10 bg-white dark:bg-slate-800">
               <TableRow className="hover:bg-transparent border-slate-100 dark:border-white/5">
                 <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 h-11">
                   Data

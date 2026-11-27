@@ -29,7 +29,7 @@ const SalesChartImpl = dynamic(
           </div>
         </CardHeader>
         <CardContent className="pt-2">
-          <Skeleton className="h-[240px] w-full" />
+          <Skeleton className="h-[200px] w-full" />
         </CardContent>
       </Card>
     ),
