@@ -17,6 +17,8 @@ export interface DesktopRelease {
   version: string
   publishedAt: string
   sizeMB: number | null
+  /** Há quantos dias este instalador foi publicado. */
+  ageInDays: number
 }
 
 const REPO = process.env.NEXT_PUBLIC_DESKTOP_REPO || 'MatheusBrazolin/NexSales'
@@ -46,6 +48,11 @@ export async function getDesktopRelease(): Promise<DesktopRelease | null> {
       version: data.tag_name,
       publishedAt: data.published_at,
       sizeMB: exe?.size ? Math.round(exe.size / 1024 / 1024) : null,
+      // Calculado aqui, junto do dado, e não na tela: a idade é um fato
+      // sobre a release, não uma decisão de renderização.
+      ageInDays: Math.floor(
+        (Date.now() - new Date(data.published_at).getTime()) / 86_400_000,
+      ),
     }
   } catch {
     return null
