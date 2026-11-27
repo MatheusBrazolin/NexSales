@@ -11,9 +11,11 @@ import type { Category } from '@/types/database'
 
 interface CategoryManagerProps {
   initialCategories: Category[]
+  /** Quantos produtos ativos usam cada categoria, por id. */
+  productCounts?: Record<string, number>
 }
 
-export function CategoryManager({ initialCategories }: CategoryManagerProps) {
+export function CategoryManager({ initialCategories, productCounts = {} }: CategoryManagerProps) {
   const [categories, setCategories] = useState(initialCategories)
   const [newName, setNewName] = useState('')
   const [isAdding, setIsAdding] = useState(false)
@@ -66,19 +68,45 @@ export function CategoryManager({ initialCategories }: CategoryManagerProps) {
               Nenhuma categoria cadastrada
             </div>
           ) : (
-            categories.map((cat) => (
-              <div key={cat.id} className="flex items-center justify-between px-4 py-3">
-                <span className="text-sm font-medium">{cat.name}</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50"
-                  onClick={() => handleDelete(cat.id, cat.name)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            ))
+            categories.map((cat) => {
+              const usos = productCounts[cat.id] ?? 0
+              return (
+                <div key={cat.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <span className="min-w-0 truncate text-sm font-medium">{cat.name}</span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span
+                      className={
+                        usos > 0
+                          ? 'text-xs text-slate-500 dark:text-slate-400'
+                          : 'text-xs text-slate-400 dark:text-slate-500'
+                      }
+                    >
+                      {usos === 0
+                        ? 'sem produtos'
+                        : `${usos} ${usos === 1 ? 'produto' : 'produtos'}`}
+                    </span>
+                    {/* Categoria em uso não pode ser excluída pela tela: o
+                        banco recusaria, ou os produtos ficariam órfãos. É
+                        mais honesto dizer por que do que deixar clicar e
+                        mostrar um erro. */}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      disabled={usos > 0}
+                      title={
+                        usos > 0
+                          ? `Em uso por ${usos} produto(s). Troque a categoria deles antes.`
+                          : `Excluir ${cat.name}`
+                      }
+                      className="h-8 w-8 text-red-500 hover:bg-red-50 hover:text-red-700 disabled:opacity-30"
+                      onClick={() => handleDelete(cat.id, cat.name)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              )
+            })
           )}
         </CardContent>
       </Card>
