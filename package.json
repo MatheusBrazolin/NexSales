@@ -111,7 +111,8 @@
       {
         "provider": "github",
         "owner": "MatheusBrazolin",
-        "repo": "NexSales"
+        "repo": "NexSales",
+        "releaseType": "release"
       }
     ]
   }
