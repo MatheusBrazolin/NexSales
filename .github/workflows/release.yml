@@ -78,7 +78,19 @@ jobs:
             exit 1
           fi
 
+      # O node-gyp 9.4.1 (o que vem junto com o npm do Node 20) importa o
+      # modulo `distutils`, REMOVIDO no Python 3.12. A maquina traz o 3.12,
+      # entao sem fixar o 3.11 a compilacao morre em
+      # `ModuleNotFoundError: No module named 'distutils'`.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Instalar dependencias
+        env:
+          # Nao basta o PATH: o node-gyp procura o python por conta propria
+          # e ja achou o 3.12 do sistema antes. Aqui nao tem duvida.
+          PYTHON: ${{ env.pythonLocation }}\python.exe
         run: npm ci
 
       - name: Versao a partir da tag
@@ -92,6 +104,8 @@ jobs:
       # Compilado para o Node do sistema, que e quem roda o server.js do
       # standalone. O ABI do Electron e outro — ver scripts/copy-standalone.mjs.
       - name: Recompilar better-sqlite3
+        env:
+          PYTHON: ${{ env.pythonLocation }}\python.exe
         run: npm rebuild better-sqlite3
 
       - name: Build
@@ -107,6 +121,9 @@ jobs:
       - name: Gerar e publicar o instalador
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # O electron-builder recompila o better-sqlite3 para o ABI do
+          # Electron. Se ele cair no node-gyp, esbarra no mesmo Python.
+          PYTHON: ${{ env.pythonLocation }}\python.exe
         run: npx electron-builder --win --publish always
 
       # Fica disponivel mesmo quando a publicacao na release falha, para
