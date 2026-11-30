@@ -24,6 +24,8 @@ export interface SaleRow {
   total_amount: number
   /** Forma predominante — a etiqueta da venda. */
   payment_method: PaymentMethod
+  /** Quanto desta venda voltou em devolução. Zero quando não houve. */
+  returned: number
   /** Como a venda foi efetivamente paga. Uma linha quando a forma é única. */
   payments: { method: PaymentMethod; amount: number }[]
   notes: string | null
@@ -96,14 +98,18 @@ export async function getCashClose(
   // o mesmo dia dizendo coisas diferentes é pior que uma errada.
   const { data: devolucoes } = await supabase
     .from('sale_returns')
-    .select('refund_method, total_amount')
+    .select('sale_id, refund_method, total_amount')
     .gte('created_at', start)
     .lte('created_at', end)
 
   const estornoPorForma = new Map<PaymentMethod, number>()
+  // Por venda também: sem isto a lista mostraria a venda pelo valor cheio
+  // embaixo de um total zerado, e o leitor não saberia por quê.
+  const estornoPorVenda = new Map<string, number>()
   for (const r of devolucoes ?? []) {
     const metodo = r.refund_method as PaymentMethod
     estornoPorForma.set(metodo, (estornoPorForma.get(metodo) ?? 0) + Number(r.total_amount))
+    estornoPorVenda.set(r.sale_id, (estornoPorVenda.get(r.sale_id) ?? 0) + Number(r.total_amount))
   }
   const totalEstornado = [...estornoPorForma.values()].reduce((a, b) => a + b, 0)
 
@@ -128,6 +134,7 @@ export async function getCashClose(
     created_at: row.created_at,
     total_amount: Number(row.total_amount),
     payment_method: row.payment_method as PaymentMethod,
+    returned: estornoPorVenda.get(row.id) ?? 0,
     payments: (row.sale_payments ?? []).map((p) => ({
       method: p.method as PaymentMethod,
       amount: Number(p.amount),

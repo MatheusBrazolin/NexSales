@@ -373,8 +373,27 @@ export function CashCloseView({ summary }: CashCloseViewProps) {
                         <TableCell className="py-3">
                           <ItemsList items={sale.items} notes={sale.notes} />
                         </TableCell>
-                        <TableCell className="text-right pr-3 sm:pr-6 pt-3 font-semibold text-slate-900 tabular-nums dark:text-slate-100">
-                          {formatCurrency(sale.total_amount)}
+                        <TableCell className="text-right pr-3 sm:pr-6 pt-3 tabular-nums">
+                          {/* Venda devolvida aparece riscada, com o que
+                              sobrou embaixo. Sem isto a linha mostrava o
+                              valor cheio sob um total zerado, e o leitor
+                              não sabia por quê. */}
+                          {sale.returned > 0 ? (
+                            <>
+                              <span className="block text-slate-400 line-through dark:text-slate-500">
+                                {formatCurrency(sale.total_amount)}
+                              </span>
+                              <span className="block text-xs font-semibold text-amber-700 dark:text-amber-400">
+                                {sale.returned >= sale.total_amount
+                                  ? 'devolvida'
+                                  : `devolvido ${formatCurrency(sale.returned)}`}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="font-semibold text-slate-900 dark:text-slate-100">
+                              {formatCurrency(sale.total_amount)}
+                            </span>
+                          )}
                         </TableCell>
                       </TableRow>
                     )
