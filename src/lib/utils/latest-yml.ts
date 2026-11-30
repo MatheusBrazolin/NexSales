@@ -8,23 +8,6 @@
  */
 
 /**
- * Extrai o SHA-512 (base64) do instalador.
- *
- * A palavra `sha512:` aparece DUAS vezes no arquivo, com o mesmo valor: uma
- * indentada, dentro da lista `files:`, e outra na raiz. A âncora de início
- * de linha sem espaço escolhe a da raiz de propósito — a indentada pertence
- * a um item de lista e, num release com mais de um arquivo, seria o hash do
- * primeiro da lista, não necessariamente o do instalador.
- *
- * Devolve null quando não encontra, em vez de lançar: não achar a impressão
- * digital esconde essa informação da tela, não derruba o download.
- */
-export function parseSha512(yml: string): string | null {
-  const m = yml.match(/^sha512:[ \t]*(\S+)[ \t]*$/m)
-  return m ? m[1] : null
-}
-
-/**
  * Mapa `nome do arquivo` -> SHA-512, lido da lista `files:`.
  *
  * O latest-mac.yml traz mais de um arquivo (um por tipo de Mac), entao o
