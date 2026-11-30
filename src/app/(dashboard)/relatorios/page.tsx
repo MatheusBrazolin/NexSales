@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { TrendingUp, TrendingDown, ShoppingCart, DollarSign, Percent, TicketPercent, Undo2 } from 'lucide-react'
+import { TrendingUp, DollarSign, Percent } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { requireAdmin } from '@/lib/auth/roles'
 import { getDREReport, PERIOD_LABELS, type DREPeriod, type DREResult } from '@/lib/queries/dre'
