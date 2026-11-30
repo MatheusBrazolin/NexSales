@@ -70,7 +70,14 @@ export default async function DashboardPage() {
 
       <SalesChart data={overview.chart} />
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-3">
+      {/* `lg:grid-rows-[minmax(0,1fr)]` e o que faltava: linha de grade
+          dimensiona pelo CONTEUDO por padrao, entao `flex-1` definia a
+          altura da grade e a linha estourava assim mesmo. Com minmax(0,1fr)
+          a linha obedece a altura e os cartoes rolam por dentro.
+
+          Só a partir de `lg`: no celular as duas colunas viram duas linhas
+          empilhadas, e ali rolar a página é o comportamento certo. */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-3 lg:grid-rows-[minmax(0,1fr)]">
         <div className="flex min-h-0 flex-col lg:col-span-2">
           <RecentSales sales={metrics.recentSales} />
         </div>
