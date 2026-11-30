@@ -58,9 +58,9 @@ jobs:
     runs-on: windows-2022
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: npm
@@ -82,7 +82,7 @@ jobs:
       # modulo `distutils`, REMOVIDO no Python 3.12. A maquina traz o 3.12,
       # entao sem fixar o 3.11 a compilacao morre em
       # `ModuleNotFoundError: No module named 'distutils'`.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -134,7 +134,7 @@ jobs:
       # nao perder um build de 10 minutos por causa de permissao.
       - name: Guardar o instalador
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: NexSales-Instalador
           path: instalador/*.exe
@@ -161,9 +161,9 @@ jobs:
     runs-on: macos-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: npm
@@ -176,7 +176,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -216,7 +216,7 @@ jobs:
 
       - name: Guardar o aplicativo
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: NexSales-Mac
           path: instalador/*.dmg
