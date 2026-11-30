@@ -1,7 +1,6 @@
 import { KpiCards } from '@/components/dashboard/kpi-cards'
 import { SalesChart } from '@/components/dashboard/sales-chart'
-import { LowStockAlert } from '@/components/dashboard/low-stock-alert'
-import { TopProducts } from '@/components/dashboard/top-products'
+import { ProductsPanel } from '@/components/dashboard/products-panel'
 import { RecentSales } from '@/components/dashboard/recent-sales'
 import { getDashboardOverview, type DashboardOverview } from '@/lib/queries/dashboard'
 import { requireAdmin } from '@/lib/auth/roles'
@@ -81,12 +80,15 @@ export default async function DashboardPage() {
         <div className="flex min-h-0 flex-col lg:col-span-2">
           <RecentSales sales={metrics.recentSales} />
         </div>
-        <div className="flex flex-col gap-4 overflow-y-auto min-h-0">
-          {/* Sem Suspense: os dados já vieram na mesma chamada, então não
-              há nada para esperar — e um esqueleto que pisca por 0 ms é
-              pior do que nenhum. */}
-          <TopProducts products={overview.topProducts} />
-          <LowStockAlert products={overview.lowStock} />
+        {/* Um cartão só, com as duas listas alternadas por um botão.
+            Eram dois empilhados aqui e nenhum cabia: o de cima mostrava
+            três produtos e o de baixo aparecia cortado na primeira linha.
+
+            Sem Suspense: os dados já vieram na mesma chamada, então não
+            há nada para esperar — e um esqueleto que pisca por 0 ms é
+            pior do que nenhum. */}
+        <div className="flex min-h-0 flex-col">
+          <ProductsPanel topProducts={overview.topProducts} lowStock={overview.lowStock} />
         </div>
       </div>
     </div>
