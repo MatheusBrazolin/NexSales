@@ -1,5 +1,5 @@
 import 'server-only'
-import { parseSha512 } from '@/lib/utils/latest-yml'
+import { parseSha512PorArquivo } from '@/lib/utils/latest-yml'
 
 /**
  * Dados da última versão publicada do aplicativo de desktop.
@@ -8,11 +8,9 @@ import { parseSha512 } from '@/lib/utils/latest-yml'
  * Em 28/11/2026 a última publicada tinha cinco meses, e nada na tela
  * avisava — o dono instalaria no caixa uma versão sem metade do sistema.
  *
- * Desde 30/11/2026 também traz a PROCEDÊNCIA: o endereço de onde o arquivo
- * sai e a impressão digital (SHA-512) que o electron-builder já publica no
- * latest.yml. Baixar um .exe de 157 MB que o Windows vai marcar como
- * suspeito exige poder conferir de onde ele veio — sem isso a tela pede
- * confiança cega, e é exatamente assim que golpe funciona.
+ * Desde 30/11/2026 traz a PROCEDÊNCIA (endereço e impressão digital, que o
+ * electron-builder já publicava e a tela ignorava) e UM ARQUIVO POR
+ * SISTEMA: a tela oferecia "Baixar para Windows" a quem estava no Mac.
  *
  * Falha em silêncio de propósito: se a API do GitHub estiver fora do ar ou
  * com limite de requisições estourado, a tela continua oferecendo o
@@ -20,20 +18,25 @@ import { parseSha512 } from '@/lib/utils/latest-yml'
  * para ler o número seria pior.
  */
 
+export type Plataforma = 'windows' | 'mac-arm64' | 'mac-x64'
+
+export interface ArquivoDoApp {
+  plataforma: Plataforma
+  fileName: string
+  sizeMB: number
+  downloadUrl: string
+  /** Impressão digital publicada pelo electron-builder (base64). */
+  sha512: string | null
+}
+
 export interface DesktopRelease {
   version: string
   publishedAt: string
-  sizeMB: number | null
   /** Há quantos dias este instalador foi publicado. */
   ageInDays: number
-  /** Nome exato do arquivo que vai cair na pasta Downloads. */
-  fileName: string | null
-  /** Endereço do arquivo nesta versão, não o atalho /latest/. */
-  downloadUrl: string | null
   /** Página da release no GitHub, para quem quiser conferir a origem. */
   releaseUrl: string
-  /** Impressão digital publicada pelo electron-builder (base64). */
-  sha512: string | null
+  arquivos: ArquivoDoApp[]
 }
 
 const REPO = process.env.NEXT_PUBLIC_DESKTOP_REPO || 'MatheusBrazolin/NexSales'
@@ -42,6 +45,25 @@ const REPO = process.env.NEXT_PUBLIC_DESKTOP_REPO || 'MatheusBrazolin/NexSales'
 export const FALLBACK_DOWNLOAD_URL =
   process.env.NEXT_PUBLIC_DESKTOP_DOWNLOAD_URL ||
   `https://github.com/${REPO}/releases/latest/download/NexSales-Instalador.exe`
+
+export const RELEASES_URL = `https://github.com/${REPO}/releases/latest`
+
+/**
+ * De que sistema é este arquivo, pelo nome.
+ *
+ * Nome é o que a release expõe. Se algum dia o artifactName mudar no
+ * package.json, o arquivo some da tela em vez de aparecer no sistema
+ * errado — some é o erro menos pior dos dois.
+ */
+function classificar(nome: string): Plataforma | null {
+  const n = nome.toLowerCase()
+  if (n.endsWith('.exe')) return 'windows'
+  if (n.endsWith('.dmg')) {
+    if (n.includes('arm64')) return 'mac-arm64'
+    if (n.includes('x64')) return 'mac-x64'
+  }
+  return null
+}
 
 export async function getDesktopRelease(): Promise<DesktopRelease | null> {
   try {
@@ -63,21 +85,32 @@ export async function getDesktopRelease(): Promise<DesktopRelease | null> {
 
     if (!data.tag_name || !data.published_at) return null
 
-    const exe = data.assets?.find((a) => a.name?.toLowerCase().endsWith('.exe'))
+    const hashes = await getHashes(data.tag_name)
+
+    const arquivos: ArquivoDoApp[] = []
+    for (const asset of data.assets ?? []) {
+      if (!asset.name || !asset.browser_download_url || !asset.size) continue
+      const plataforma = classificar(asset.name)
+      if (!plataforma) continue
+      arquivos.push({
+        plataforma,
+        fileName: asset.name,
+        sizeMB: Math.round(asset.size / 1024 / 1024),
+        downloadUrl: asset.browser_download_url,
+        sha512: hashes[asset.name] ?? null,
+      })
+    }
 
     return {
       version: data.tag_name,
       publishedAt: data.published_at,
-      sizeMB: exe?.size ? Math.round(exe.size / 1024 / 1024) : null,
       // Calculado aqui, junto do dado, e não na tela: a idade é um fato
       // sobre a release, não uma decisão de renderização.
       ageInDays: Math.floor(
         (Date.now() - new Date(data.published_at).getTime()) / 86_400_000,
       ),
-      fileName: exe?.name ?? null,
-      downloadUrl: exe?.browser_download_url ?? null,
-      releaseUrl: data.html_url ?? `https://github.com/${REPO}/releases/latest`,
-      sha512: await getSha512(data.tag_name),
+      releaseUrl: data.html_url ?? RELEASES_URL,
+      arquivos,
     }
   } catch {
     return null
@@ -85,21 +118,27 @@ export async function getDesktopRelease(): Promise<DesktopRelease | null> {
 }
 
 /**
- * Lê o SHA-512 do latest.yml — o mesmo arquivo que o atualizador automático
- * usa para conferir o download. Já está publicado em toda release; a tela
- * só não mostrava.
+ * Impressões digitais dos dois arquivos de metadados que o
+ * electron-builder publica: latest.yml (Windows) e latest-mac.yml (Mac).
  *
- * Erro aqui não derruba o resto: a procedência some, o download fica.
+ * Buscados em paralelo e com falha isolada: se um não existir — uma
+ * release só de Windows, por exemplo — o outro ainda entra.
  */
-async function getSha512(tag: string): Promise<string | null> {
-  try {
-    const r = await fetch(
-      `https://github.com/${REPO}/releases/download/${tag}/latest.yml`,
-      { next: { revalidate: 3600 } },
-    )
-    if (!r.ok) return null
-    return parseSha512(await r.text())
-  } catch {
-    return null
-  }
+async function getHashes(tag: string): Promise<Record<string, string>> {
+  const nomes = ['latest.yml', 'latest-mac.yml']
+  const partes = await Promise.all(
+    nomes.map(async (nome) => {
+      try {
+        const r = await fetch(
+          `https://github.com/${REPO}/releases/download/${tag}/${nome}`,
+          { next: { revalidate: 3600 } },
+        )
+        if (!r.ok) return {}
+        return parseSha512PorArquivo(await r.text())
+      } catch {
+        return {}
+      }
+    }),
+  )
+  return Object.assign({}, ...partes)
 }

@@ -106,6 +106,21 @@
       ],
       "icon": "electron/icon.png"
     },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "NexSales-Mac-${arch}.${ext}",
+      "icon": "electron/icon.png",
+      "category": "public.app-category.business",
+      "identity": null
+    },
     "nsis": {
       "oneClick": false,
       "perMachine": false,

@@ -139,3 +139,85 @@ jobs:
           name: NexSales-Instalador
           path: instalador/*.exe
           if-no-files-found: warn
+
+  # ------------------------------------------------------------------
+  # Versao para Mac
+  # ------------------------------------------------------------------
+  # Trabalho separado do Windows de proposito, e nao uma matriz: o do
+  # Windows levou tres tentativas para parar de pe (Visual Studio 2026,
+  # distutils do Python 3.12) e nao vale arriscar refatorar o que acabou
+  # de funcionar.
+  #
+  # Aqui nao ha compilacao: o better-sqlite3 publica binario pronto para
+  # electron-v130-darwin-arm64 e -x64, entao o install-app-deps so baixa.
+  # O Python fica fixado mesmo assim, para o caso de o download falhar e
+  # ele cair no node-gyp — o macos-latest traz Python 3.13, que tambem ja
+  # nao tem distutils.
+  #
+  # O app NAO e assinado: o macOS vai barrar na primeira abertura. A tela
+  # de download explica como contornar.
+  macos:
+    name: Aplicativo para Mac
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Conferir segredos
+        shell: bash
+        run: |
+          if [ -z "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}" ] || [ -z "${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}" ]; then
+            echo "::error::Faltam os segredos NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY."
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        env:
+          PYTHON: ${{ env.pythonLocation }}/bin/python3
+        run: npm ci
+
+      - name: Versao a partir da tag
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          VERSION="${TAG:-${{ github.event.inputs.version }}}"
+          echo "Publicando versao $VERSION"
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+
+      - name: Build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+        run: npm run build
+
+      - name: Recompilar better-sqlite3 para o Electron
+        env:
+          PYTHON: ${{ env.pythonLocation }}/bin/python3
+        run: npx electron-builder install-app-deps
+
+      - name: Copiar assets do standalone
+        run: node scripts/copy-standalone.mjs
+
+      - name: Gerar e publicar o aplicativo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHON: ${{ env.pythonLocation }}/bin/python3
+        run: npx electron-builder --mac --publish always
+
+      - name: Guardar o aplicativo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NexSales-Mac
+          path: instalador/*.dmg
+          if-no-files-found: warn
