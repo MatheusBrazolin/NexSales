@@ -16,8 +16,16 @@ import { usePathname } from 'next/navigation'
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
 
+  // `h-full` não é detalhe: sem ele este div fica com altura automática,
+  // e o `h-full` de TODA tela que se organiza em coluna (produtos,
+  // dashboard, clientes, auditoria) resolve contra ele — ou seja, não
+  // significa nada. As telas pareciam caber só quando o conteúdo era
+  // pequeno o bastante para caber por acaso.
+  //
+  // `min-h-0` deixa o filho encolher; sem isso uma lista grande voltaria a
+  // empurrar a moldura para fora da tela.
   return (
-    <div key={pathname} className="nx-enter-fade-up">
+    <div key={pathname} className="nx-enter-fade-up h-full min-h-0">
       {children}
     </div>
   )
