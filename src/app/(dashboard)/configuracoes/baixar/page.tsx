@@ -1,72 +1,42 @@
-import { AlertTriangle, MonitorDown } from 'lucide-react'
+/**
+ * Baixar o aplicativo.
+ *
+ * ERA UM LINK NUM CARTÃO CINZA. A tela pedia que o dono baixasse um
+ * executável de 157 MB sem mostrar o produto, sem dizer de onde o arquivo
+ * vinha, e com o aviso mais importante — o Windows vai acusar este arquivo
+ * de suspeito — escondido como o segundo de três cartõezinhos iguais.
+ *
+ * Uma página de download de .exe tem UM trabalho além de oferecer o
+ * arquivo: provar que não é golpe. Quem baixa um instalador não assinado
+ * vai levar um susto do SmartScreen; se a tela não avisar antes, o susto
+ * vira desconfiança no sistema inteiro. Então o aviso vem à frente, em
+ * primeira pessoa, com os passos exatos — e junto com ele a procedência:
+ * endereço verificável e impressão digital.
+ *
+ * A tela do produto aparece porque isto é uma página de produto. Um botão
+ * solto num fundo vazio é o que um site duvidoso entrega.
+ */
+
 import { requireAuth } from '@/lib/auth/roles'
-import { DownloadApp, DownloadInfo } from './download-app'
-import { getDesktopRelease } from '@/lib/queries/desktop-release'
-import { formatBRDateTime } from '@/lib/utils/datetime'
+import { TelaDeDownload } from './download-view'
+import {
+  getDesktopRelease,
+  FALLBACK_DOWNLOAD_URL,
+} from '@/lib/queries/desktop-release'
+
+export const metadata = {
+  title: 'Baixar o aplicativo',
+}
 
 export default async function BaixarAppPage() {
   await requireAuth()
 
   const release = await getDesktopRelease()
 
-
   return (
-    <div className="max-w-3xl space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <MonitorDown className="h-5 w-5 text-primary" />
-          Baixar o aplicativo
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Versão para Windows, instalável no computador do caixa. Funciona como
-          um programa fixo e continua operando mesmo se a internet cair.
-        </p>
-      </header>
-
-      <div className="rounded-2xl border border-slate-200 dark:border-white/8 bg-gradient-to-br from-slate-50 to-white dark:from-slate-800/60 dark:to-slate-800/40 p-6 shadow-sm">
-        <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium uppercase tracking-wider text-primary">
-            Aplicativo Desktop
-          </span>
-          <span className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-            NexSales para Windows
-          </span>
-          <span className="text-sm text-slate-500 dark:text-slate-400">
-            Mesmo sistema do site, numa janela própria. Login e dados são os
-            mesmos — o que você vende aqui aparece em todo lugar.
-          </span>
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <DownloadApp />
-          {release && (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Versão <span className="font-medium text-slate-700 dark:text-slate-300">{release.version}</span>
-              {release.sizeMB && <> · {release.sizeMB} MB</>}
-              {' · publicada em '}
-              {formatBRDateTime(release.publishedAt).split(' às ')[0]}
-            </p>
-          )}
-        </div>
-
-        {release && release.ageInDays > 60 && (
-          <p className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
-            <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span>
-              Este instalador foi publicado há {release.ageInDays} dias. O
-              sistema no site continua atualizado — quem instalar esta versão no
-              caixa fica sem o que mudou desde então.
-            </span>
-          </p>
-        )}
-      </div>
-
-      <DownloadInfo />
-
-      <p className="text-xs text-slate-400 dark:text-slate-500">
-        O dono pode acompanhar as vendas pelo celular ou pelo site — o download
-        aqui é só para instalar o ponto de venda no computador.
-      </p>
-    </div>
+    <TelaDeDownload
+      release={release}
+      url={release?.downloadUrl ?? FALLBACK_DOWNLOAD_URL}
+    />
   )
 }

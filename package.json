@@ -89,6 +89,10 @@
       "package.json"
     ],
     "asar": true,
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
     "asarUnpack": [
       "node_modules/better-sqlite3/**/*",
       "node_modules/bindings/**/*",
