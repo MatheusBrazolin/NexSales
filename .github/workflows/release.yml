@@ -101,19 +101,23 @@ jobs:
           echo "Publicando versao $VERSION"
           npm version "$VERSION" --no-git-tag-version --allow-same-version
 
-      # Compilado para o Node do sistema, que e quem roda o server.js do
-      # standalone. O ABI do Electron e outro — ver scripts/copy-standalone.mjs.
-      - name: Recompilar better-sqlite3
-        env:
-          PYTHON: ${{ env.pythonLocation }}\python.exe
-        run: npm rebuild better-sqlite3
-
       - name: Build
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
         run: npm run build
+
+      # Compila o better-sqlite3 para o ABI do ELECTRON, nao para o do node
+      # do sistema. Desde 30/11/2026 o servidor roda no node embutido no
+      # Electron (ver electron/main.cjs), entao e esse o ABI que vale.
+      #
+      # DEPOIS do build de proposito: o `next build` roda no node normal e
+      # quebraria se o modulo ja estivesse compilado para o Electron.
+      - name: Recompilar better-sqlite3 para o Electron
+        env:
+          PYTHON: ${{ env.pythonLocation }}\python.exe
+        run: npx electron-builder install-app-deps
 
       - name: Copiar assets do standalone
         run: node scripts/copy-standalone.mjs
