@@ -37,7 +37,25 @@ permissions:
 jobs:
   windows:
     name: Instalador para Windows
-    runs-on: windows-latest
+    # NAO troque para windows-latest sem ler isto.
+    #
+    # Em 30/11/2026 o windows-latest passou a ser o Windows Server 2025 com
+    # Visual Studio 2026, e o build quebrou na hora. O node-gyp que vem no
+    # Node 20 so reconhece ate o VS 2022 e desiste com `unknown version
+    # "undefined"` — sem compilador, o better-sqlite3 nao compila.
+    #
+    # E ele PRECISA compilar: o better-sqlite3 12 nao publica mais binario
+    # pronto para Node 20 (so para Node 22, 24, 25 e 26).
+    #
+    # Node 20 esta fixado de proposito: o electron/main.cjs sobe o servidor
+    # com o `node` da maquina do cliente, entao o ABI do better_sqlite3.node
+    # que sai daqui precisa ser o mesmo que a loja tem instalado. Subir a
+    # versao aqui muda o que a loja precisa ter.
+    #
+    # Quando o windows-2022 for aposentado, as saidas sao: subir o node-gyp
+    # antes do npm ci, ou parar de depender do node do sistema (ver o
+    # comentario em electron/main.cjs).
+    runs-on: windows-2022
 
     steps:
       - uses: actions/checkout@v4
