@@ -1,34 +1,46 @@
 /**
  * Moldura das telas de entrada.
  *
- * O QUE ESTAVA AQUI
- * -----------------
- * Uma landing page: manchete "A próxima geração em gestão de vendas", três
- * bullets de funcionalidades, um desenho de um dashboard falso, selo de
- * "dados sempre protegidos", três bolhas de brilho roxas desfocadas e texto
- * com gradiente recortado.
+ * DUAS CORREÇÕES, as duas apontadas pelo dono.
  *
- * Material de venda — mostrado para quem já comprou. Quem abre esta tela é
- * o dono ou o caixa, de manhã, pela trecentésima vez, querendo digitar a
- * senha e começar a trabalhar. Não há nada para convencê-los.
+ * 1. Era uma landing page: manchete de vendas, bullets de funcionalidades,
+ *    desenho de um dashboard falso. Material de venda mostrado para quem já
+ *    comprou e abre isto toda manhã.
  *
- * O QUE FICOU
- * -----------
- * A marca, o formulário e nada mais. A tela tem um trabalho só, e agora ela
- * faz só ele.
+ * 2. Na primeira correção eu tirei o excesso e deixei o VAZIO no lugar —
+ *    uma tela branca com um seletor minúsculo no meio, num app que é todo
+ *    escuro. Limpar não é esvaziar, e a tela de entrada não pode ter uma
+ *    cara que o resto do sistema não tem.
+ *
+ * Agora: escura como o app, e o que sobrou na tela é grande o bastante
+ * para ser o assunto dela.
  */
 
 import Link from 'next/link'
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    // Sempre claro: a tela de entrada não deve mudar de cara conforme o
-    // tema do sistema operacional de quem abre.
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 [color-scheme:light]">
-      <header className="px-6 pt-8 sm:px-10 sm:pt-10">
+    // `dark` fixo: a entrada acompanha o app, não o tema do sistema
+    // operacional de quem abre.
+    <div className="dark flex min-h-screen flex-col bg-slate-950 text-slate-100 [color-scheme:dark]">
+      {/* Trama discreta e estática. Dá profundidade ao fundo sem virar as
+          bolhas de brilho desfocadas que tiramos — ela não se move, não
+          brilha e não compete com o formulário. */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 opacity-[0.035]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+          maskImage: 'radial-gradient(ellipse 80% 60% at 50% 40%, black, transparent)',
+        }}
+      />
+
+      <header className="relative px-6 pt-8 sm:px-10 sm:pt-10">
         <Link
           href="/login"
-          className="inline-flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          className="nx-enter-fade inline-flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
         >
           <span
             aria-hidden
@@ -36,20 +48,18 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           >
             N
           </span>
-          <span className="text-[15px] font-semibold tracking-tight text-slate-900">
+          <span className="text-[15px] font-semibold tracking-tight text-slate-100">
             NexSales
           </span>
         </Link>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-6 py-10 sm:px-10">
-        <div className="nx-enter-rise w-full max-w-[380px]">{children}</div>
+      <main className="relative flex flex-1 items-center justify-center px-6 py-10 sm:px-10">
+        <div className="nx-enter-rise w-full max-w-[420px]">{children}</div>
       </main>
 
-      <footer className="px-6 pb-8 sm:px-10 sm:pb-10">
-        <p className="text-xs text-slate-400">
-          &copy; {new Date().getFullYear()} NexSales
-        </p>
+      <footer className="relative px-6 pb-8 sm:px-10 sm:pb-10">
+        <p className="text-xs text-slate-600">&copy; {new Date().getFullYear()} NexSales</p>
       </footer>
     </div>
   )

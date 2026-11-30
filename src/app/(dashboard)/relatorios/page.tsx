@@ -144,35 +144,45 @@ export default async function RelatoriosPage({
         ))}
       </div>
 
-      {/* KPI cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
-        <KpiCard label="Vendas" value={String(dre.salesCount)} icon={ShoppingCart} accent="blue" />
-        <KpiCard label="Receita" value={formatCurrency(dre.revenue)} icon={DollarSign} accent="blue" sub="líquida de descontos" />
+      {/* Três números grandes e uma faixa discreta, em vez de sete caixas
+          iguais. Com sete, a grade quebrava em duas linhas (margem bruta
+          sozinha embaixo) e nada dizia qual número importa.
+
+          Em cima: o que o dono quer saber. Embaixo: como se chegou lá. */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <KpiCard
-          label="Descontos"
-          value={formatCurrency(dre.discounts)}
-          icon={TicketPercent}
-          accent={dre.discounts > 0 ? 'red' : 'slate'}
-          sub="concedidos no período"
+          label="Receita"
+          value={formatCurrency(dre.revenue)}
+          icon={DollarSign}
+          accent="blue"
+          sub="já sem descontos e devoluções"
         />
+        <KpiCard
+          label="Lucro bruto"
+          value={formatCurrency(dre.grossProfit)}
+          icon={TrendingUp}
+          accent={dre.grossProfit >= 0 ? 'green' : 'red'}
+          sub="receita menos custo"
+        />
+        <KpiCard
+          label="Margem bruta"
+          value={formatPercent(dre.grossMargin)}
+          icon={Percent}
+          accent={marginColor}
+          sub="quanto sobra de cada real"
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-slate-200/80 bg-white px-4 py-3 dark:border-white/8 dark:bg-slate-800/60">
+        <Composicao
+          rotulo={dre.salesCount === 1 ? 'venda' : 'vendas'}
+          valor={String(dre.salesCount)}
+        />
+        <Composicao rotulo="descontos" valor={formatCurrency(dre.discounts)} negativo={dre.discounts > 0} />
         {dre.returns > 0 && (
-          <KpiCard
-            label="Devoluções"
-            value={formatCurrency(dre.returns)}
-            icon={Undo2}
-            accent="red"
-            sub="já descontadas da receita"
-          />
+          <Composicao rotulo="devoluções" valor={formatCurrency(dre.returns)} negativo />
         )}
-        <KpiCard
-          label="Custo"
-          value={formatCurrency(dre.cost)}
-          icon={TrendingDown}
-          accent={dre.cost > 0 ? 'red' : 'slate'}
-          sub="congelado na venda"
-        />
-        <KpiCard label="Lucro bruto" value={formatCurrency(dre.grossProfit)} icon={TrendingUp} accent={dre.grossProfit >= 0 ? 'green' : 'red'} />
-        <KpiCard label="Margem bruta" value={formatPercent(dre.grossMargin)} icon={Percent} accent={marginColor} />
+        <Composicao rotulo="custo das mercadorias" valor={formatCurrency(dre.cost)} negativo={dre.cost > 0} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -278,7 +288,7 @@ export default async function RelatoriosPage({
               </table>
             </div>
           )}
-          {dre.cost === 0 && dre.salesCount > 0 && (
+          {dre.cost === 0 && dre.revenue > 0 && (
             <p className="mt-3 text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 rounded px-2 py-1.5 border border-amber-100 dark:border-amber-500/20">
               Custo zero detectado. Cadastre o custo dos produtos em Produtos → Editar para calcular a margem real.
             </p>
@@ -290,6 +300,39 @@ export default async function RelatoriosPage({
         Custo e preço são os do momento de cada venda, não os do cadastro de
         hoje — mudar o preço de um produto não altera o lucro já apurado.
       </p>
+    </div>
+  )
+}
+
+/**
+ * Item da faixa de composição.
+ *
+ * Deliberadamente pequeno e sem caixa: são os números que EXPLICAM o
+ * resultado, não os que o dono abre a tela para ver. Dar a eles o mesmo
+ * peso dos três de cima era o que apagava a hierarquia.
+ */
+function Composicao({
+  rotulo,
+  valor,
+  negativo = false,
+}: {
+  rotulo: string
+  valor: string
+  negativo?: boolean
+}) {
+  return (
+    <div className="flex items-baseline gap-2">
+      <span
+        className={
+          negativo
+            ? 'text-sm font-semibold tabular-nums text-red-600 dark:text-red-400'
+            : 'text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100'
+        }
+      >
+        {negativo && '−'}
+        {valor}
+      </span>
+      <span className="text-xs text-slate-500 dark:text-slate-400">{rotulo}</span>
     </div>
   )
 }

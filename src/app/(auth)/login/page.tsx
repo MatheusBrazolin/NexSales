@@ -121,25 +121,33 @@ function LoginPageContent() {
     return (
       <div className="w-full">
         <div className="mb-8">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-slate-100">
             Quem está acessando?
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">Toque no seu perfil.</p>
+          <p className="mt-1.5 text-sm text-slate-400">Toque no seu perfil.</p>
         </div>
 
         <div className="grid grid-cols-3 gap-3">
-          {profiles.map((profile) => (
-            <div key={profile.username} className="relative group">
+          {profiles.map((profile, indice) => (
+            // Entrada escalonada: os perfis aparecem em cascata, um atrás
+            // do outro. É a tela se montando — movimento que conta o que
+            // está acontecendo, não enfeite. O atraso sai de --nx-index,
+            // em CSS, e `prefers-reduced-motion` desliga tudo.
+            <div
+              key={profile.username}
+              className="nx-enter-fade-up nx-stagger relative group"
+              style={{ '--nx-index': indice + 1 } as React.CSSProperties}
+            >
               <button
                 onClick={() => handleProfileSelect(profile.username)}
-                className="w-full flex flex-col items-center gap-2.5 p-3 rounded-2xl hover:bg-slate-50 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                className="w-full flex flex-col items-center gap-2.5 p-3 rounded-2xl transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
               >
                 <div
-                  className="grid h-16 w-16 place-items-center rounded-xl bg-slate-100 text-xl font-semibold text-slate-600 ring-1 ring-slate-200 transition-colors group-hover:bg-slate-200/70 group-hover:text-slate-900" 
+                  className="grid h-20 w-20 place-items-center rounded-2xl bg-white/5 text-2xl font-semibold text-slate-300 ring-1 ring-white/10 transition-all duration-200 group-hover:bg-primary/15 group-hover:text-white group-hover:ring-primary/40" 
                 >
                   {getInitials(profile.username)}
                 </div>
-                <p className="text-xs font-medium text-slate-700 truncate w-full text-center leading-tight">
+                <p className="text-xs font-medium text-slate-300 truncate w-full text-center leading-tight">
                   {profile.username}
                 </p>
               </button>
@@ -148,9 +156,10 @@ function LoginPageContent() {
 
           <button
             onClick={() => setMode('full-form')}
-            className="group flex flex-col items-center gap-2.5 p-3 rounded-2xl hover:bg-slate-50 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            style={{ '--nx-index': profiles.length + 1 } as React.CSSProperties}
+            className="nx-enter-fade-up nx-stagger group flex flex-col items-center gap-2.5 p-3 rounded-2xl transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
           >
-            <div className="h-16 w-16 rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-400 group-hover:border-primary/40 group-hover:text-primary/60 group-hover:scale-105 transition-all">
+            <div className="h-20 w-20 rounded-2xl border-2 border-dashed border-white/15 flex items-center justify-center text-slate-500 transition-all duration-200 group-hover:border-primary/50 group-hover:text-primary">
               <Plus className="h-6 w-6" />
             </div>
             <p className="text-xs text-slate-500">Outra conta</p>
@@ -166,7 +175,7 @@ function LoginPageContent() {
       <div className="w-full">
         <button
           onClick={() => setMode('profiles')}
-          className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700 transition-colors mb-8 -ml-1"
+          className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-700 transition-colors mb-8 -ml-1"
         >
           <ArrowLeft className="h-4 w-4" />
           Trocar perfil
@@ -174,12 +183,12 @@ function LoginPageContent() {
 
         <div className="flex flex-col items-center mb-8">
           <div
-            className="grid h-16 w-16 place-items-center rounded-xl bg-slate-100 text-2xl font-semibold text-slate-600 ring-1 ring-slate-200" 
+            className="grid h-20 w-20 place-items-center rounded-2xl bg-white/5 text-2xl font-semibold text-slate-200 ring-1 ring-white/10" 
           >
             {getInitials(selected)}
           </div>
-          <p className="mt-3 text-xl font-bold text-slate-900">{selected}</p>
-          <p className="text-sm text-slate-500 mt-0.5">Digite sua senha para entrar</p>
+          <p className="mt-3 text-xl font-semibold text-slate-100">{selected}</p>
+          <p className="text-sm text-slate-400 mt-0.5">Digite sua senha para entrar</p>
         </div>
 
         <form onSubmit={handleProfileLogin} className="space-y-4">
@@ -194,14 +203,14 @@ function LoginPageContent() {
               onKeyUp={(e) => setCapsLock(e.getModifierState('CapsLock'))}
               onKeyDown={(e) => setCapsLock(e.getModifierState('CapsLock'))}
               onBlur={() => setCapsLock(false)}
-              className="h-11 border-slate-200 focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary pr-10"
+              className="h-11 border-white/10 bg-slate-900/60 text-slate-100 placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:border-primary/60 pr-10"
             />
             <button
               type="button"
               tabIndex={-1}
               aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -210,7 +219,7 @@ function LoginPageContent() {
           {capsLock && (
             <p
               role="status"
-              className="flex items-center gap-1.5 text-xs font-medium text-amber-700"
+              className="flex items-center gap-1.5 text-xs font-medium text-amber-400"
             >
               <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
               Caps Lock está ligado.
@@ -218,7 +227,7 @@ function LoginPageContent() {
           )}
 
           {serverError && (
-            <div className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm ${isOfflineError ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+            <div className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm ${isOfflineError ? 'border-amber-500/30 bg-amber-500/10 text-amber-300' : 'border-red-500/30 bg-red-500/10 text-red-300'}`}>
               {isOfflineError
                 ? <WifiOff className="h-4 w-4 mt-0.5 shrink-0" />
                 : <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />}
@@ -257,7 +266,7 @@ function LoginPageContent() {
       {profiles.length > 0 && (
         <button
           onClick={() => setMode('profiles')}
-          className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700 transition-colors mb-8 -ml-1"
+          className="flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-700 transition-colors mb-8 -ml-1"
         >
           <ArrowLeft className="h-4 w-4" />
           Voltar aos perfis
@@ -265,17 +274,17 @@ function LoginPageContent() {
       )}
 
       <div className="mb-8">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-slate-100">
           Entrar
         </h1>
-        <p className="mt-1.5 text-sm text-slate-500">
+        <p className="mt-1.5 text-sm text-slate-400">
           Use seu usuário ou o e-mail cadastrado.
         </p>
       </div>
 
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         <div className="space-y-2">
-          <Label htmlFor="username" className="text-slate-700 text-sm font-medium">
+          <Label htmlFor="username" className="text-slate-300 text-sm font-medium">
             Usuário
           </Label>
           <Input
@@ -288,11 +297,11 @@ function LoginPageContent() {
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
-            className="h-11 border-slate-200 focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary"
+            className="h-11 border-white/10 bg-slate-900/60 text-slate-100 placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:border-primary/60"
             {...register('username')}
           />
           {errors.username && (
-            <p className="text-red-600 text-xs flex items-center gap-1.5">
+            <p className="text-red-400 text-xs flex items-center gap-1.5">
               <AlertCircle className="h-3 w-3" />
               {errors.username.message}
             </p>
@@ -301,7 +310,7 @@ function LoginPageContent() {
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="password" className="text-slate-700 text-sm font-medium">
+            <Label htmlFor="password" className="text-slate-300 text-sm font-medium">
               Senha
             </Label>
             <Link href="/esqueceu-senha" className="text-xs text-primary hover:text-primary/80 font-medium">
@@ -316,7 +325,7 @@ function LoginPageContent() {
               autoComplete="current-password"
               onKeyUp={(e) => setCapsLock(e.getModifierState('CapsLock'))}
               onKeyDown={(e) => setCapsLock(e.getModifierState('CapsLock'))}
-              className="h-11 border-slate-200 focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary pr-10"
+              className="h-11 border-white/10 bg-slate-900/60 text-slate-100 placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:border-primary/60 pr-10"
               {...register('password')}
             />
             <button
@@ -324,7 +333,7 @@ function LoginPageContent() {
               tabIndex={-1}
               aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -333,14 +342,14 @@ function LoginPageContent() {
           {capsLock && (
             <p
               role="status"
-              className="flex items-center gap-1.5 text-xs font-medium text-amber-700"
+              className="flex items-center gap-1.5 text-xs font-medium text-amber-400"
             >
               <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
               Caps Lock está ligado.
             </p>
           )}
           {errors.password && (
-            <p className="text-red-600 text-xs flex items-center gap-1.5">
+            <p className="text-red-400 text-xs flex items-center gap-1.5">
               <AlertCircle className="h-3 w-3" />
               {errors.password.message}
             </p>

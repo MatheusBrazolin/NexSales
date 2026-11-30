@@ -1,5 +1,28 @@
-import { ShieldAlert, Trash2, User, Clock, Tag } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+/**
+ * Registro de atividades.
+ *
+ * ERA UMA PILHA DE CARTÕES. Cada evento gastava ~340px para dizer quem,
+ * quando, o quê e quanto — cabiam três numa tela inteira, com sete rótulos
+ * em maiúsculas por cartão, o mesmo e-mail repetido quatro vezes e dois
+ * carimbos de data completos para informar "excluída um minuto depois da
+ * venda".
+ *
+ * Isto é um LOG, e log se lê em tabela: a pergunta que ele responde é
+ * "houve algo fora do comum?", e isso se responde varrendo muitas linhas,
+ * não lendo três fichas. O detalhe de cada evento abre por linha, para
+ * quem for investigar um caso específico.
+ */
+
+import { ShieldAlert, Trash2, Tag, ChevronDown } from 'lucide-react'
+import { Card, CardContent } from '@/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { getAuditLog, type AuditEntry } from '@/lib/queries/audit'
 import { requireAdmin } from '@/lib/auth/roles'
 import { tryQuery } from '@/lib/supabase/try-query'
@@ -16,233 +39,182 @@ export default async function AuditoriaPage() {
   const { data: entries, offline } = await tryQuery(() => getAuditLog(), [] as AuditEntry[])
 
   return (
-    // Regra 7: o aviso e o cabeçalho ficam parados; só a lista rola.
-    <div className="flex h-full min-h-0 flex-col gap-5">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
-          Registro de atividades
-        </h1>
-        <p className="text-slate-500 dark:text-slate-400 text-sm">
-          Vendas excluídas e preços alterados, com quem fez e quando
-        </p>
+    <div className="flex h-full min-h-0 flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+            Registro de atividades
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Vendas excluídas e preços alterados, com quem fez e quando
+          </p>
+        </div>
+
+        {/* O aviso virou uma linha. Antes eram três, relidas a cada visita:
+            depois da primeira leitura, aquilo é ruído permanente. O texto
+            completo continua acessível para quem quiser conferir. */}
+        <details className="group max-w-md text-xs">
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-amber-700 marker:content-none hover:text-amber-800 dark:text-amber-400">
+            <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            Este registro não pode ser apagado nem alterado
+            <ChevronDown className="h-3 w-3 transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50/60 p-3 leading-relaxed text-amber-900 dark:border-amber-500/20 dark:bg-amber-500/8 dark:text-amber-200/80">
+            Ele é gravado pelo próprio banco de dados, na mesma operação que apaga a
+            venda ou registra o preço — não há caminho no sistema que faça uma
+            dessas coisas sem deixar a linha aqui. Nem o administrador consegue
+            removê-la.
+          </p>
+        </details>
       </div>
 
       {offline && (
         <OfflineBanner message="Sem conexão — o registro de atividades só pode ser lido online." />
       )}
 
-      <div className="rounded-lg border border-amber-200 dark:border-amber-500/20 bg-amber-50/60 dark:bg-amber-500/8 p-3.5 flex gap-3">
-        <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-        <div className="text-xs text-amber-900 dark:text-amber-200 space-y-1">
-          <p className="font-medium">Este registro não pode ser apagado nem alterado.</p>
-          <p className="text-amber-800/80 dark:text-amber-200/70">
-            Ele é gravado pelo próprio banco de dados, na mesma operação que apaga a
-            venda ou registra o preço — não há caminho no sistema que faça uma dessas
-            coisas sem deixar a linha aqui. Nem o administrador consegue removê-la.
-          </p>
-        </div>
-      </div>
-
       {entries.length === 0 ? (
         <Card className="border-slate-200/80 dark:border-white/8 dark:bg-slate-800/60">
           <CardContent className="py-14 text-center">
-            <Trash2 className="h-8 w-8 mx-auto text-slate-300 dark:text-slate-600" />
+            <ShieldAlert className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600" />
             <p className="mt-3 text-sm font-medium text-slate-900 dark:text-slate-100">
-              Nada a mostrar
+              Nada registrado
             </p>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Quando alguém excluir uma venda ou vender por um preço diferente do
-              cadastro, aparece aqui com todos os detalhes.
+              cadastro, a linha aparece aqui.
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
-          {entries.map((entry) =>
-            entry.action === 'price_overridden' ? (
-              <PriceCard key={entry.id} entry={entry} />
-            ) : (
-              <AuditCard key={entry.id} entry={entry} />
-            ),
-          )}
-        </div>
+        <Card className="flex min-h-0 max-h-full flex-col overflow-hidden border-slate-200/80 shadow-sm dark:border-white/8 dark:bg-slate-800/60">
+          <div className="min-h-0 flex-1 overflow-auto">
+            <Table>
+              <TableHeader className="sticky top-0 z-10 bg-white dark:bg-slate-800">
+                <TableRow className="border-slate-100 hover:bg-transparent dark:border-white/5">
+                  <TableHead className="h-10 w-[140px] text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    Quando
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    O que aconteceu
+                  </TableHead>
+                  <TableHead className="hidden text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 sm:table-cell">
+                    Quem
+                  </TableHead>
+                  <TableHead className="text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    Valor
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {entries.map((entry) => (
+                  <LinhaDoRegistro key={entry.id} entry={entry} />
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </Card>
       )}
     </div>
   )
 }
 
-function AuditCard({ entry }: { entry: AuditEntry }) {
-  const items = entry.snapshot.items ?? []
-  const payments = entry.snapshot.payments ?? []
+function LinhaDoRegistro({ entry }: { entry: AuditEntry }) {
+  const excluida = entry.action !== 'price_overridden'
   const sale = entry.snapshot.sale
+  const itens = entry.snapshot.items ?? []
+  const pagamentos = entry.snapshot.payments ?? []
+  const alteracoes = entry.snapshot.overrides ?? []
+
+  const valor = excluida
+    ? sale?.total_amount
+    : alteracoes.reduce((soma, a) => soma + a.difference * a.quantity, 0)
 
   return (
-    <Card className="border-slate-200/80 dark:border-white/8 shadow-sm overflow-hidden dark:bg-slate-800/60">
-      <CardHeader className="bg-red-50/50 dark:bg-red-500/8 border-b border-red-100 dark:border-red-500/15 pb-3">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
-          <CardTitle className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Trash2 className="h-4 w-4 text-red-500" />
-            Venda excluída
-          </CardTitle>
-          <span className="text-xs font-medium text-slate-900 dark:text-slate-100 tabular-nums">
-            {sale ? formatCurrency(sale.total_amount) : '—'}
-          </span>
-        </div>
-      </CardHeader>
+    <TableRow className="border-slate-100 align-top dark:border-white/5">
+      <TableCell className="whitespace-nowrap py-3 text-xs text-slate-500 dark:text-slate-400">
+        {formatDate(entry.created_at)}
+      </TableCell>
 
-      <CardContent className="pt-4 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Field icon={<User className="h-3.5 w-3.5" />} label="Quem excluiu">
-            {entry.actor_email ?? 'desconhecido'}
-          </Field>
-          <Field icon={<Clock className="h-3.5 w-3.5" />} label="Quando excluiu">
-            {formatDate(entry.created_at)}
-          </Field>
-          {sale && (
-            <Field label="A venda era de">{formatDate(sale.created_at)}</Field>
+      <TableCell className="py-3">
+        <div className="flex items-start gap-2">
+          {excluida ? (
+            <Trash2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500" aria-hidden />
+          ) : (
+            <Tag className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden />
           )}
-          {entry.snapshot.seller_email && (
-            <Field label="Quem vendeu">{entry.snapshot.seller_email}</Field>
-          )}
-          {entry.snapshot.customer_name && (
-            <Field label="Cliente">{entry.snapshot.customer_name}</Field>
-          )}
-          {payments.length > 0 && (
-            <Field label="Pagamento">
-              {payments
-                .map((p) => `${PAYMENT_LABELS[p.method]} ${formatCurrency(p.amount)}`)
-                .join(' + ')}
-            </Field>
-          )}
-        </div>
-
-        {entry.reason && (
-          <div className="rounded-md bg-slate-50 dark:bg-white/5 px-3 py-2">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Motivo informado
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+              {excluida ? 'Venda excluída' : 'Preço alterado na venda'}
             </p>
-            <p className="text-sm text-slate-900 dark:text-slate-100 mt-0.5">{entry.reason}</p>
-          </div>
-        )}
 
-        {items.length > 0 && (
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1.5">
-              O que foi vendido
-            </p>
-            <ul className="space-y-1">
-              {items.map((item, index) => (
-                <li
-                  key={index}
-                  className="text-xs text-slate-700 dark:text-slate-300 flex justify-between gap-3 border-b border-slate-100 dark:border-white/5 pb-1 last:border-0"
-                >
-                  <span>
-                    {item.quantity}× {item.product_name}
-                    {item.product_code && (
-                      <span className="text-slate-400 dark:text-slate-500"> · {item.product_code}</span>
-                    )}
-                  </span>
-                  <span className="tabular-nums shrink-0">{formatCurrency(item.subtotal)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  )
-}
+            {/* Detalhe sob demanda: a tabela responde "houve algo fora do
+                comum?"; só quem for investigar um caso precisa do resto. */}
+            <details className="group mt-0.5">
+              <summary className="flex cursor-pointer list-none items-center gap-1 text-xs text-slate-500 marker:content-none hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200">
+                detalhes
+                <ChevronDown className="h-3 w-3 transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
 
-function PriceCard({ entry }: { entry: AuditEntry }) {
-  const overrides = entry.snapshot.overrides ?? []
+              <div className="mt-2 space-y-1.5 border-l-2 border-slate-200 pl-3 text-xs text-slate-600 dark:border-white/10 dark:text-slate-400">
+                {excluida && sale && (
+                  <p>
+                    A venda era de {formatDate(sale.created_at)}
+                    {entry.snapshot.seller_email && <> · vendida por {entry.snapshot.seller_email}</>}
+                  </p>
+                )}
+                {entry.snapshot.customer_name && <p>Cliente: {entry.snapshot.customer_name}</p>}
 
-  return (
-    <Card className="border-slate-200/80 dark:border-white/8 shadow-sm overflow-hidden dark:bg-slate-800/60">
-      <CardHeader className="bg-amber-50/50 dark:bg-amber-500/8 border-b border-amber-100 dark:border-amber-500/15 pb-3">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
-          <CardTitle className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Tag className="h-4 w-4 text-amber-500" />
-            Preço alterado na venda
-          </CardTitle>
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {formatDate(entry.created_at)}
-          </span>
-        </div>
-      </CardHeader>
+                {pagamentos.length > 0 && (
+                  <p>
+                    Pagamento:{' '}
+                    {pagamentos
+                      .map((p) => `${PAYMENT_LABELS[p.method]} ${formatCurrency(p.amount)}`)
+                      .join(' + ')}
+                  </p>
+                )}
 
-      <CardContent className="pt-4 space-y-3">
-        <Field icon={<User className="h-3.5 w-3.5" />} label="Quem vendeu">
-          {entry.actor_email ?? 'desconhecido'}
-        </Field>
+                {itens.length > 0 && (
+                  <p>
+                    {itens
+                      .map((i) => `${i.quantity}× ${i.product_name}`)
+                      .join(', ')}
+                  </p>
+                )}
 
-        <div>
-          <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1.5">
-            O que mudou
-          </p>
-          <ul className="space-y-1.5">
-            {overrides.map((item, index) => (
-              <li
-                key={index}
-                className="text-xs border-b border-slate-100 dark:border-white/5 pb-1.5 last:border-0"
-              >
-                <p className="font-medium text-slate-900 dark:text-slate-100">
-                  {item.quantity}× {item.product_name}
-                </p>
-                <p className="text-slate-600 dark:text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                  <span className="line-through text-slate-400">
-                    {formatCurrency(item.list_price)}
-                  </span>
-                  <span>→</span>
-                  <span className="font-semibold text-slate-900 dark:text-slate-100">
-                    {formatCurrency(item.charged)}
-                  </span>
-                  <span
-                    className={
-                      item.difference < 0
-                        ? 'text-red-600 dark:text-red-400 font-medium'
-                        : 'text-emerald-700 dark:text-emerald-400 font-medium'
-                    }
+                {alteracoes.map((a, i) => (
+                  <p key={i}>
+                    {a.quantity}× {a.product_name}: {formatCurrency(a.list_price)} →{' '}
+                    <span className="font-medium text-slate-900 dark:text-slate-100">
+                      {formatCurrency(a.charged)}
+                    </span>
+                  </p>
+                ))}
+
+                {entry.reason && <p className="italic">Motivo: “{entry.reason}”</p>}
+
+                {entry.entity_id && excluida === false && (
+                  <a
+                    href={`/vendas/${entry.entity_id}`}
+                    className="inline-block font-medium text-primary hover:underline"
                   >
-                    ({item.difference < 0 ? '−' : '+'}
-                    {formatCurrency(Math.abs(item.difference))} por unidade)
-                  </span>
-                </p>
-              </li>
-            ))}
-          </ul>
+                    Ver a venda
+                  </a>
+                )}
+              </div>
+            </details>
+          </div>
         </div>
+      </TableCell>
 
-        {entry.entity_id && (
-          <a
-            href={`/vendas/${entry.entity_id}`}
-            className="inline-block text-xs font-medium text-primary hover:underline"
-          >
-            Ver a venda
-          </a>
-        )}
-      </CardContent>
-    </Card>
-  )
-}
+      <TableCell className="hidden py-3 text-xs text-slate-600 dark:text-slate-400 sm:table-cell">
+        {/* Só o nome antes do @: o domínio é o mesmo em todas as linhas e
+            só empurrava a coluna de valor para fora. */}
+        {(entry.actor_email ?? 'desconhecido').split('@')[0]}
+      </TableCell>
 
-function Field({
-  icon,
-  label,
-  children,
-}: {
-  icon?: React.ReactNode
-  label: string
-  children: React.ReactNode
-}) {
-  return (
-    <div>
-      <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-        {icon}
-        {label}
-      </p>
-      <p className="text-sm font-medium text-slate-900 dark:text-slate-100 mt-0.5 break-words">
-        {children}
-      </p>
-    </div>
+      <TableCell className="py-3 text-right text-sm font-medium tabular-nums text-slate-900 dark:text-slate-100">
+        {valor !== undefined && valor !== 0 ? formatCurrency(Math.abs(valor)) : '—'}
+      </TableCell>
+    </TableRow>
   )
 }
