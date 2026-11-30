@@ -53,3 +53,8 @@ next-env.d.ts
 
 # offline credential cache (scrypt hashes, local machine only)
 .offline-credentials.json
+
+# Gerado pelo proprio `next dev` desde a versao 16.4 (ver
+# node_modules/next/dist/server/lib/generate-agent-files.js). Reaparece
+# sozinho a cada execucao; ignorado para nao sujar o diff.
+AGENTS.md
